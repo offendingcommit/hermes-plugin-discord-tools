@@ -139,6 +139,9 @@ registration inventory under one contract.
 - Reuse the profile's existing `DISCORD_BOT_TOKEN` (the token the Hermes gateway
   loads); do not introduce a second token. `DISCORD_TOKEN` is an optional
   standalone fallback alias only.
+- Read settings through `profile_env()` (`profile_scope.py`), never `os.environ`.
+  Several personas share one gateway process, and Hermes keeps each one's token
+  out of the process environment. A new setting goes in `SETTINGS` there.
 - Tests must not call Discord. Keep live API access behind injectable seams.
 - The hook is hint-only. It may inspect current turn text and local static
   config, but it must not call Discord, Hindsight, Honcho, or the network.

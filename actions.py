@@ -26,6 +26,7 @@ from urllib.parse import urlparse
 from hermes_plugin_kit import arg, int_arg, str_arg, tool
 
 from . import schemas
+from .profile_scope import profile_env
 from .tools import (
     SNOWFLAKE_RE,
     DiscordLiveFetcher,
@@ -553,13 +554,14 @@ def _live_actions(env: Mapping[str, str]) -> DiscordLiveActions | str:
 
 def _run(impl: Callable[..., str], args: Mapping[str, Any]) -> str:
     lookup = session_lookup()
-    scope = _scope_or_refusal(lookup, os.environ)
+    env = profile_env()
+    scope = _scope_or_refusal(lookup, env)
     if isinstance(scope, Refusal):
         return _err(scope)
-    client = _live_actions(os.environ)
+    client = _live_actions(env)
     if isinstance(client, str):
         return _err(client)
-    return impl(args or {}, client, lookup, os.environ)
+    return impl(args or {}, client, lookup, env)
 
 
 @tool(

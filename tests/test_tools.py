@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import unittest
 
 from hermes_plugin_loader import load_plugin_module
@@ -144,13 +145,13 @@ class DiscordToolTests(unittest.TestCase):
         self.assertEqual(len(result["data"]["messages"][0]["content"]), 200)
 
     def test_live_handler_reports_missing_token_in_band(self) -> None:
-        old = dict(tools.os.environ)
+        old = dict(os.environ)
         try:
-            tools.os.environ.clear()
+            os.environ.clear()
             result = decoded(tools.discord_read_channel({"channel_id_or_url": CHANNEL_ID}))
         finally:
-            tools.os.environ.clear()
-            tools.os.environ.update(old)
+            os.environ.clear()
+            os.environ.update(old)
 
         self.assertFalse(result["success"])
         self.assertIn("DISCORD_BOT_TOKEN", result["error"])
