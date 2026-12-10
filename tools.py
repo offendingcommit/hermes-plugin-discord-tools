@@ -10,7 +10,6 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-import os
 import re
 import threading
 from dataclasses import dataclass
@@ -21,6 +20,7 @@ from typing import Any, Protocol
 from hermes_plugin_kit import int_arg, str_arg, tool
 
 from . import schemas
+from .profile_scope import profile_env
 
 logger = logging.getLogger("discord-tools")
 
@@ -173,7 +173,7 @@ def _shape_messages(raw_messages: list[Any], max_chars: int) -> tuple[list[dict[
 
 
 def read_channel_impl(args: dict[str, Any], fetcher: Fetcher, env: dict[str, str] | None = None) -> str:
-    env = os.environ if env is None else env
+    env = profile_env() if env is None else env
     raw = (args or {}).get("channel_id_or_url")
     ref = parse_discord_ref(raw)
     if not ref or not ref.channel_id:
@@ -294,7 +294,7 @@ def _resolve_story_thread(
 
 
 def read_story_impl(args: dict[str, Any], fetcher: Fetcher, env: dict[str, str] | None = None) -> str:
-    env = os.environ if env is None else env
+    env = profile_env() if env is None else env
     threads = _load_story_threads(env)
     story, error = _resolve_story_thread((args or {}).get("name"), threads)
     if error:
@@ -312,7 +312,7 @@ def read_story_impl(args: dict[str, Any], fetcher: Fetcher, env: dict[str, str] 
 
 
 def get_message_impl(args: dict[str, Any], fetcher: Fetcher, env: dict[str, str] | None = None) -> str:
-    env = os.environ if env is None else env
+    env = profile_env() if env is None else env
     raw = (args or {}).get("message_id_or_url")
     ref = _parse_message_ref(raw, (args or {}).get("channel_id"))
     if not ref or not ref.message_id:
@@ -506,10 +506,11 @@ def _live_fetcher(env: dict[str, str]) -> Fetcher | str:
     },
 )
 def discord_read_channel(args: dict[str, Any], **_kwargs: Any) -> str:
-    fetcher = _live_fetcher(os.environ)
+    env = profile_env()
+    fetcher = _live_fetcher(env)
     if isinstance(fetcher, str):
         return _err(fetcher)
-    return read_channel_impl(args or {}, fetcher, os.environ)
+    return read_channel_impl(args or {}, fetcher, env)
 
 
 @tool(
@@ -535,10 +536,11 @@ def discord_read_channel(args: dict[str, Any], **_kwargs: Any) -> str:
     },
 )
 def discord_read_thread(args: dict[str, Any], **_kwargs: Any) -> str:
-    fetcher = _live_fetcher(os.environ)
+    env = profile_env()
+    fetcher = _live_fetcher(env)
     if isinstance(fetcher, str):
         return _err(fetcher)
-    return read_thread_impl(args or {}, fetcher, os.environ)
+    return read_thread_impl(args or {}, fetcher, env)
 
 
 @tool(
@@ -565,10 +567,11 @@ def discord_read_thread(args: dict[str, Any], **_kwargs: Any) -> str:
     },
 )
 def discord_get_message(args: dict[str, Any], **_kwargs: Any) -> str:
-    fetcher = _live_fetcher(os.environ)
+    env = profile_env()
+    fetcher = _live_fetcher(env)
     if isinstance(fetcher, str):
         return _err(fetcher)
-    return get_message_impl(args or {}, fetcher, os.environ)
+    return get_message_impl(args or {}, fetcher, env)
 
 
 @tool(
@@ -592,7 +595,8 @@ def discord_get_message(args: dict[str, Any], **_kwargs: Any) -> str:
     },
 )
 def discord_read_story(args: dict[str, Any], **_kwargs: Any) -> str:
-    fetcher = _live_fetcher(os.environ)
+    env = profile_env()
+    fetcher = _live_fetcher(env)
     if isinstance(fetcher, str):
         return _err(fetcher)
-    return read_story_impl(args or {}, fetcher, os.environ)
+    return read_story_impl(args or {}, fetcher, env)

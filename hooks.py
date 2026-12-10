@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import json
 import logging
-import os
 from pathlib import Path
 from typing import Any
 
 from hermes_plugin_kit import hook
 
+from .profile_scope import profile_env
 from .tools import DISCORD_URL_RE
 
 logger = logging.getLogger("discord-tools")
@@ -35,7 +35,7 @@ def _latest_user_text(**kwargs: Any) -> str:
 
 
 def _load_story_hints(env: dict[str, str] | None = None) -> list[dict[str, Any]]:
-    env = os.environ if env is None else env
+    env = profile_env() if env is None else env
     raw = env.get("DISCORD_TOOLS_STORY_HINTS") or env.get("DISCORD_TOOLS_STORY_HINTS_JSON") or ""
     raw = raw.strip()
     if not raw:
